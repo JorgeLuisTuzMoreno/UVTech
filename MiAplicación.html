@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UV-Tech Manager | Sistema de Gestión de Hardware</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #005931; /* Verde UV */
+            --accent: #10b981;
+            --dark: #111827;
+            --sidebar-bg: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 420px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        /* --- DASHBOARD UI --- */
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            min-height: 100vh;
+            padding-top: 2rem;
+            position: sticky;
+            top: 0;
+        }
+
+        .nav-link {
+            color: #9ca3af;
+            border-radius: 12px;
+            margin: 8px 15px;
+            padding: 12px 15px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 89, 49, 0.3);
+        }
+
+        .main-content {
+            padding: 2.5rem;
+        }
+
+        .elegant-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04);
+            padding: 2rem;
+        }
+
+        .btn-uv {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-uv:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+        #loader { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card text-center" id="card-box">
+            <div class="mb-5">
+                <div class="bg-success d-inline-block p-3 rounded-circle mb-3 shadow-sm">
+                    <i class="fas fa-microchip fa-2x text-white"></i>
+                </div>
+                <h2 class="fw-bold text-dark">UV-Tech</h2>
+                <p class="text-muted">Gestión Técnica de Hardware</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-3 text-start">
+                    <label class="form-label small fw-bold text-uppercase opacity-75">Usuario</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted"></i></span>
+                        <input type="text" id="userInput" class="form-control bg-light border-0" placeholder="admin_uvtech" required>
+                    </div>
+                </div>
+                <div class="mb-4 text-start">
+                    <label class="form-label small fw-bold text-uppercase opacity-75">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted"></i></span>
+                        <input type="password" id="passInput" class="form-control bg-light border-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-uv w-100 py-3 shadow" id="btn-text">
+                    Acceder a UV-Tech
+                </button>
+                
+                <div id="loader" class="mt-3">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="small text-muted mt-2">Autenticando en UV-Tech...</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            
+            <nav class="col-lg-2 d-none d-lg-block sidebar">
+                <div class="px-4 mb-5 text-center">
+                    <span class="h5 fw-bold text-white"><i class="fas fa-microchip me-2 text-success"></i>UV-Tech</span>
+                </div>
+                <ul class="nav flex-column">
+                    <li><a href="#" class="nav-link active"><i class="fas fa-desktop me-2"></i> Dashboard</a></li>
+                    <li><a href="#" class="nav-link"><i class="fas fa-users-cog me-2"></i> Usuarios</a></li>
+                    <li><a href="#" class="nav-link"><i class="fas fa-tools me-2"></i> Mantenimientos</a></li>
+                    <li><a href="#" class="nav-link"><i class="fas fa-database me-2"></i> Inventario</a></li>
+                </ul>
+                <div class="mt-auto p-4 pt-5">
+                    <button class="btn btn-outline-danger btn-sm w-100" onclick="location.reload()">
+                        <i class="fas fa-sign-out-alt me-1"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </nav>
+
+            <main class="col-lg-10 main-content">
+                <header class="d-flex justify-content-between align-items-center mb-5">
+                    <div>
+                        <h2 class="fw-bold m-0">Consola Administrativa UV-Tech</h2>
+                        <p class="text-muted mb-0">Sistema de Control / Campus Ixtaczoquitlán</p>
+                    </div>
+                    <div class="d-flex align-items-center bg-white p-2 rounded-pill shadow-sm pe-3">
+                        <img src="https://ui-avatars.com/api/?name=UV+Tech&background=005931&color=fff" class="rounded-circle me-2" width="40">
+                        <div class="lh-1">
+                            <span class="d-block fw-bold small">Admin_Tecnico</span>
+                            <small class="text-success fw-bold">Activo</small>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="row g-4">
+                    <div class="col-xl-8">
+                        <div class="elegant-card">
+                            <h5 class="fw-bold mb-4 text-dark">Registrar Nuevo Usuario al Sistema</h5>
+                            <form class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Nombre y Apellidos</label>
+                                    <input type="text" class="form-control" placeholder="Ej. Jorge Luis Moreno">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Correo Institucional</label>
+                                    <input type="email" class="form-control" placeholder="usuario@uv.mx">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Tipo de Cuenta</label>
+                                    <select class="form-select border-0 bg-light">
+                                        <option selected disabled>Seleccionar permiso...</option>
+                                        <option>Super Administrador</option>
+                                        <option>Gestor de Inventario</option>
+                                        <option>Técnico de Campo</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 mt-4 text-end">
+                                    <button type="button" class="btn btn-uv px-5 shadow-sm">Guardar Cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4">
+                        <div class="elegant-card bg-dark text-white border-0 shadow-lg mb-4">
+                            <p class="small opacity-50 mb-1">Equipos Monitoreados</p>
+                            <h2 class="fw-bold m-0">120 <span class="fs-6 fw-normal opacity-50">PCs</span></h2>
+                            <p class="small mt-3 mb-0 text-success"><i class="fas fa-check-circle me-1"></i> Estado Óptimo</p>
+                        </div>
+                        <div class="elegant-card">
+                            <h6 class="fw-bold mb-3">Servicios de Hoy</h6>
+                            <h3 class="fw-bold text-success">15</h3>
+                            <p class="small text-muted">Solicitudes de reparación pendientes.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const overlay = document.getElementById('login-overlay');
+        const btnText = document.getElementById('btn-text');
+        const loader = document.getElementById('loader');
+        const cardBox = document.getElementById('card-box');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            cardBox.style.transform = 'scale(0.95)';
+
+            // Tiempo de carga simulado
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                overlay.style.transform = 'translateY(-20px)';
+                
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 600);
+            }, 1500);
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
